@@ -85,7 +85,8 @@ export default function Navbar() {
             RH
           </span>
 
-          <span><strong>Resource Hub</strong></span>
+          <span><strong>Resource Hub</strong></span> 
+          {/* <small>BGMIT Academic Portal</small> */}
         </Link>
 
         {/* Mobile menu button */}

@@ -66,9 +66,9 @@ const syllabusData = {
      semesterSyllabus: [
     
    
-    { Year: 2, url: "https://drive.google.com/file/d/1G5zhiGgpxlSZReD2cM30nf9ol_v4FgDZ/view?usp=sharing" },
-    { Year: 3, url: "https://drive.google.com/file/d/1FA9okwMYWUdm6WrwD2fBkCzidCePhGTE/view?usp=sharing" },
-    { Year: 4, url: "https://drive.google.com/file/d/13AQKU5Ea9Mwm31jv8mPK0Num1YVVmHuU/view?usp=sharing" }
+    { semester: 2, url: "https://drive.google.com/file/d/1G5zhiGgpxlSZReD2cM30nf9ol_v4FgDZ/view?usp=sharing" },
+    { semester: 3, url: "https://drive.google.com/file/d/1FA9okwMYWUdm6WrwD2fBkCzidCePhGTE/view?usp=sharing" },
+    { semester: 4, url: "https://drive.google.com/file/d/13AQKU5Ea9Mwm31jv8mPK0Num1YVVmHuU/view?usp=sharing" }
     
   ]
 
@@ -81,9 +81,9 @@ const syllabusData = {
     //   specificPDFs: [],
      semesterSyllabus: [
     
-    { Year: 2, url: "https://drive.google.com/file/d/1TSfGTJmhdbFlq_9VG7gYWz_2nijfqfwg/view?usp=sharing" },
-    {  Year: 3, url: "https://drive.google.com/file/d/1yohFNFEdpvRlu5mzVpid2tylmRCXp-W3/view?usp=sharing" },
-    {  Year: 4, url: "https://drive.google.com/file/d/1E2y0r0aKxM8lIaooTrdMWhJ9xjo5KJ5B/view?usp=sharing" }
+    { semester: 2, url: "https://drive.google.com/file/d/1TSfGTJmhdbFlq_9VG7gYWz_2nijfqfwg/view?usp=sharing" },
+    {  semester: 3, url: "https://drive.google.com/file/d/1yohFNFEdpvRlu5mzVpid2tylmRCXp-W3/view?usp=sharing" },
+    {  semester: 4, url: "https://drive.google.com/file/d/1E2y0r0aKxM8lIaooTrdMWhJ9xjo5KJ5B/view?usp=sharing" }
   ]
 
     },
