@@ -85,3 +85,4 @@
   .study-prompt-footer > span { max-width: none; }
   .study-prompt button { width: 100%; min-height: 44px; }
 }
+.study-page{min-height:100vh;background:#f5f8fc}.study-header{background:white;border-bottom:1px solid #e1e8f0;box-shadow:0 4px 16px #12375b0c}.study-shell{max-width:1000px}.study-intro{padding:25px 28px;margin-bottom:20px;border-radius:18px;background:linear-gradient(120deg,#12375b,#267ca3);color:white}.study-intro h1{color:#fff}.study-intro>p:last-child,.study-intro .study-eyebrow{color:#e3f2f8}.study-course,.study-chat{border-radius:16px;border-color:#e1e8f0;box-shadow:0 8px 26px #12375b0c}.study-course{padding:20px}.study-chat{margin-top:16px}.study-prompt textarea,.study-course select{border-radius:9px}

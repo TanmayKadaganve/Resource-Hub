@@ -3,7 +3,7 @@ import { Link, Navigate } from "react-router-dom";
 import API from "../api";
 import "./AdminPages.css";
 
-const tabs = ["Overview", "Resources", "Branches", "Faculty", "Lab materials", "Notices", "Academic links", "Activity"];
+const tabs = ["Overview", "Resources", "Branches", "Faculty", "Lab materials", "Mentorship", "Notices", "Academic links", "Activity"];
 const branchNames = ["FIRST YEAR", "CSE", "AIML", "ECE", "MECHANICAL", "CIVIL"];
 const token = () => localStorage.getItem("adminToken");
 
@@ -22,6 +22,7 @@ function AdminDashboardPage() {
   const [faculties, setFaculties] = useState([]);
   const [facultyPasswords, setFacultyPasswords] = useState({});
   const [labs, setLabs] = useState([]);
+  const [mentees, setMentees] = useState([]);
   const [notices, setNotices] = useState([]);
   const [links, setLinks] = useState([]);
   const [activities, setActivities] = useState([]);
@@ -48,6 +49,7 @@ function AdminDashboardPage() {
       }
       if (tab === "Faculty") setFaculties((await adminRequest("/faculties")).faculties);
       if (tab === "Lab materials") setLabs((await adminRequest("/labs")).labs);
+      if (tab === "Mentorship") setMentees((await adminRequest("/mentorship")).students);
       if (tab === "Notices") setNotices((await adminRequest("/notices")).notices);
       if (tab === "Academic links") setLinks((await adminRequest("/academic-links")).links);
       if (tab === "Activity") setActivities((await adminRequest("/activity")).activities);
@@ -119,6 +121,17 @@ function AdminDashboardPage() {
     } catch (requestError) { setError(requestError.message); }
   }
 
+  async function editMentee(student) {
+    const name = window.prompt("Student name", student.name);
+    if (name === null) return;
+    const guide = window.prompt("Guide name", student.guide);
+    if (guide === null) return;
+    const coGuide = window.prompt("Co-guide name", student.coGuide || "");
+    if (coGuide === null) return;
+    try { await adminRequest(`/mentorship/${student._id}`, { method: "PUT", body: JSON.stringify({ ...student, name, guide, coGuide }) }); await refresh(); }
+    catch (requestError) { setError(requestError.message); }
+  }
+
   function logout() { localStorage.removeItem("adminToken"); localStorage.removeItem("adminEmail"); window.location.assign("/admin/login"); }
 
   return (
@@ -161,6 +174,7 @@ function AdminDashboardPage() {
         </>}
 
         {tab === "Faculty" && <section className="admin-panel"><h2>Faculty accounts</h2><p className="admin-muted">Passwords remain hashed and are never displayed. Reset sets a new temporary branch password.</p><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Branch</th><th>Account</th><th>Last updated</th><th>Reset password</th></tr></thead><tbody>{faculties.map((f) => <tr key={f._id}><td>{f.branch}</td><td>Configured</td><td>{new Date(f.updatedAt).toLocaleDateString()}</td><td><form className="admin-reset-form" onSubmit={(event) => resetFacultyPassword(event, f._id)}><input type="password" minLength="12" placeholder="12+ character temporary password" value={facultyPasswords[f._id] || ""} onChange={(e) => setFacultyPasswords({ ...facultyPasswords, [f._id]: e.target.value })} required /><button className="admin-primary">Set password</button></form></td></tr>)}</tbody></table></div></section>}
+        {tab === "Mentorship" && <section className="admin-panel"><h2>Mentorship students</h2><p className="admin-muted">Review and update student, branch, semester, and guide assignments.</p><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Student</th><th>Branch</th><th>Semester / section</th><th>Guide / co-guide</th><th>Actions</th></tr></thead><tbody>{mentees.map((s) => <tr key={s._id}><td>{s.name}</td><td>{s.branch}</td><td>{s.semester}{s.section ? ` · ${s.section}` : ""}</td><td>{s.guide}<small>{s.coGuide}</small></td><td><button className="admin-link-button" onClick={() => editMentee(s)}>Edit</button> <button className="admin-danger-link" onClick={() => remove(`/mentorship/${s._id}`, s.name)}>Remove</button></td></tr>)}</tbody></table></div></section>}
         {tab === "Lab materials" && <><section className="admin-panel"><h2>Add lab material link</h2><form className="admin-form-grid" onSubmit={createLab}><Select label="Branch" value={labForm.branch} onChange={(value) => setLabForm({ ...labForm, branch: value })} options={branchNames} /><label>Semester<input type="number" min="1" max="8" value={labForm.semester} onChange={(e) => setLabForm({ ...labForm, semester: e.target.value })} required /></label><label>Subject<input value={labForm.subject} onChange={(e) => setLabForm({ ...labForm, subject: e.target.value })} required /></label><label>Subject code<input value={labForm.subjectCode} onChange={(e) => setLabForm({ ...labForm, subjectCode: e.target.value })} required /></label><label className="admin-wide">Google Drive link<input type="url" value={labForm.googleDriveLink} onChange={(e) => setLabForm({ ...labForm, googleDriveLink: e.target.value })} required /></label><button className="admin-primary">Add lab material</button></form></section><section className="admin-panel"><h2>Lab links across branches</h2><div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Lab</th><th>Branch / semester</th><th>Link</th><th>Action</th></tr></thead><tbody>{labs.map((l) => <tr key={l._id}><td>{l.subject}<small>{l.subjectCode}</small></td><td>{l.branch} · Sem {l.semester}</td><td><a href={l.googleDriveLink} target="_blank" rel="noreferrer">Open ↗</a></td><td><button className="admin-danger-link" onClick={() => remove(`/labs/${l._id}`, l.subject)}>Delete</button></td></tr>)}</tbody></table></div></section></>}
 
         {tab === "Notices" && <><section className="admin-panel"><h2>Publish a college notice</h2><form className="admin-form-grid" onSubmit={createNotice}><label>Title<input maxLength="180" value={noticeForm.title} onChange={(e) => setNoticeForm({ ...noticeForm, title: e.target.value })} required /></label><Select label="Category" value={noticeForm.category} onChange={(value) => setNoticeForm({ ...noticeForm, category: value })} options={["Announcement", "Examination", "Academic"]} /><label className="admin-wide">Message<textarea maxLength="5000" rows="4" value={noticeForm.body} onChange={(e) => setNoticeForm({ ...noticeForm, body: e.target.value })} required /></label><button className="admin-primary">Publish notice</button></form></section><section className="admin-panel"><h2>Published and draft notices</h2>{notices.map((n) => <article className="admin-content-row" key={n._id}><div><strong>{n.title}</strong><p>{n.category} · {n.published ? "Published" : "Draft"}</p><span>{n.body}</span></div><div className="admin-row-actions"><button className="admin-link-button" onClick={() => toggleNotice(n)}>{n.published ? "Unpublish" : "Publish"}</button><button className="admin-danger-link" onClick={() => remove(`/notices/${n._id}`, n.title)}>Delete</button></div></article>)}</section></>}

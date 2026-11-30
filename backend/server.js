@@ -12,6 +12,7 @@ import studyAssistantRouter from "./routes/StudyAssistant.js";
 import adminAuthRoutes from "./routes/AdminAuth.js";
 import adminRoutes from "./routes/Admin.js";
 import academicContentRoutes from "./routes/AcademicContent.js";
+import mentorshipRoutes from "./routes/Mentorship.js";
 
 
 
@@ -65,6 +66,7 @@ async function startServer() {
     app.use("/api/admin/auth", adminAuthRoutes);
     app.use("/api/admin", adminRoutes);
     app.use("/api/content", academicContentRoutes);
+    app.use("/api/mentorship", mentorshipRoutes);
 
     app.get("/api/health", (req, res) => {
       res.json({ status: "ok" });

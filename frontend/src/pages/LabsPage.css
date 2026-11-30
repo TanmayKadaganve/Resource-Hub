@@ -269,3 +269,4 @@
     flex-direction: column;
   }
 }
+.labs-page{padding:42px 20px 65px}.labs-container{max-width:1000px}.labs-heading{padding:25px 28px;margin-bottom:22px;border-radius:18px;background:linear-gradient(120deg,#12375b,#267ca3);text-align:left;box-shadow:0 12px 30px #12375b20}.labs-heading h1{color:#fff}.labs-heading p,.labs-heading .labs-eyebrow{color:#e3f2f8}.labs-branch-section,.labs-resources-section{padding:22px;background:#fff;border:1px solid #e1e8f0;border-radius:16px;box-shadow:0 8px 26px #12375b0c}.labs-branch-grid{gap:14px}.labs-branch-card,.labs-resource-card{border-radius:12px;box-shadow:0 4px 15px #12375b0a}.labs-branch-card{min-height:140px;padding:20px}.labs-back-button{border-radius:9px!important}.labs-view-button,.labs-delete-button{border-radius:9px}

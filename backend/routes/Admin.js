@@ -12,12 +12,24 @@ import Notice from "../models/Notice.js";
 import AcademicLink from "../models/AcademicLink.js";
 import AdminActivity from "../models/AdminActivity.js";
 import { indexPdf } from "../services/studyIndex.js";
+import Mentee from "../models/Mentee.js";
 
 const router = express.Router();
 const branches = ["FIRST YEAR", "CSE", "AIML", "ECE", "MECHANICAL", "CIVIL"];
 const resourceTypes = ["Notes", "Syllabus", "Model QP", "PYQ", "Other"];
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
 router.use(adminAuth);
+
+router.get("/mentorship", async (_req, res) => res.json({ students: await Mentee.find().sort({ branch: 1, guide: 1, semester: 1, name: 1 }).lean() }));
+router.post("/mentorship", async (req, res) => {
+  try { const student = await Mentee.create(req.body); await logActivity(req, "create", "mentorship student", student._id, `Added mentorship student ${student.name} (${student.branch})`); res.status(201).json({ student }); }
+  catch { res.status(400).json({ message: "Enter valid mentorship student details." }); }
+});
+router.put("/mentorship/:id", async (req, res) => {
+  try { const student = await Mentee.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true }); if (!student) return res.status(404).json({ message: "Student not found." }); await logActivity(req, "update", "mentorship student", student._id, `Updated mentorship student ${student.name}`); res.json({ student }); }
+  catch { res.status(400).json({ message: "Could not update mentorship student." }); }
+});
+router.delete("/mentorship/:id", async (req, res) => { const student = await Mentee.findByIdAndDelete(req.params.id); if (!student) return res.status(404).json({ message: "Student not found." }); await logActivity(req, "delete", "mentorship student", student._id, `Removed mentorship student ${student.name}`); res.json({ message: "Student removed." }); });
 
 async function logActivity(req, action, itemType, itemId, description) {
   await AdminActivity.create({ actorRole: "admin", actor: req.admin.email, action, itemType, itemId: String(itemId || ""), description });

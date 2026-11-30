@@ -54,6 +54,8 @@ export default function Navbar() {
   const moreLinks = [
     { label: "Academic Calendar", url: moreData.academicCalendar },
     { label: "Notice Board", href: "/notices" },
+    { label: "Research Papers", href: "/research-papers" },
+    ...(isFacultyLoggedIn ? [{ label: "Mentorship", href: "/mentorship" }] : []),
     { label: "Revaluation Guide", url: guideData.revaluation },
     { label: "SGPA / CGPA Guide", url: guideData.sgpaCgpa },
     { label: "Internship Guide", url: guideData.internship },
