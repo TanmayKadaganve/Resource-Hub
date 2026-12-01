@@ -5,9 +5,9 @@ function Footer() {
   return (
     <footer className="footer" id="footer">
       <div className="footer-brand">
-        <strong>Resource Hub</strong>
+        <strong>BGMIT Nexus</strong>
         <p>
-          Academic notes and resources for BGMIT students.
+          Academic notes and resources for BGMITians.
         </p>
       </div>
 
