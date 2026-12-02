@@ -84,7 +84,7 @@ export default function Navbar() {
         {/* Logo */}
         <Link className="rh-brand" to="/" onClick={closeMenus}>
           <span className="rh-brand-icon" aria-hidden="true">
-            RH
+            BN
           </span>
 
           <span><strong>BGMIT Nexus</strong></span> 

@@ -18,21 +18,8 @@ const rules = {
       { min: 0, grade: "F", points: 0 },
     ],
   },
-  2025: {
-    status: "Provisional: based on the VTU 2025 draft regulations",
-    totalMinimum: 40,
-    grades: [
-      { min: 90, grade: "O", points: 10 },
-      { min: 80, grade: "A+", points: 9 },
-      { min: 70, grade: "A", points: 8 },
-      { min: 60, grade: "B+", points: 7 },
-      { min: 55, grade: "B", points: 6 },
-      { min: 50, grade: "C", points: 5 },
-      { min: 40, grade: "P", points: 4 },
-      { min: 0, grade: "F", points: 0 },
-    ],
-  },
 };
+rules[2025] = { ...rules[2022], status: "Uses the same grading rules as the 2022 scheme" };
 
 function evaluateCourse(subject, marks, scheme) {
   const total = Number(marks.total);
@@ -190,7 +177,6 @@ function CalculatorPage() {
                   <label>Branch<select value={branch} onChange={(event) => resetSelection(scheme, event.target.value)}><option value="">Select branch</option>{branches.map((item) => <option key={item} value={item}>{item}</option>)}</select></label>
                   <label>Semester<select value={semester} onChange={(event) => { setSemester(event.target.value); setMarks({}); setResult(null); setMessage(""); }} disabled={!branch}><option value="">Select semester</option>{availableSemesters.map((item) => <option key={item} value={item}>Semester {item}</option>)}</select></label>
                 </div>
-                {scheme === "2025" && <p className="calc-notice provisional">The accessible VTU 2025 regulation document is marked draft. This result is provisional until the final rules are confirmed.</p>}
                 <p className="calc-notice">Enter each subject’s combined CIE + SEE total, out of 100.</p>
               </section>
 

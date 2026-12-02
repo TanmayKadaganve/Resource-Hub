@@ -1,8 +1,25 @@
+
 const mentors = [
-  { name: "Dr. Asha Rao (Sample)", branch: "CSE", projectType: "Mini Project" },
-  { name: "Prof. Kiran Shah (Sample)", branch: "CSE", projectType: "Mini Project" },
-  { name: "Dr. Meera Joshi (Sample)", branch: "CSE", projectType: "Community Project" },
-  { name: "Prof. Arjun Rao (Sample)", branch: "CSE", projectType: "Community Project" },
+  { name: "Dr. Varun Sarvade", branch: "CSE", projectType: "Mini Project" },
+  { name: "Dr. Vishweshwarayya Hallur", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Manjunath Gabasavalagi", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Padmini Nandeppanavar", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Vani Mungarwadi", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Ramesh Kumbar", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Kartik Nayak", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Usha Renake", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Aravind Bijjaragi", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Mounesh Yandigeri", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Shreeshail Anadinni", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Siddram Danagar", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Naveen Mathad", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Spoorti Patil", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Spoorti Patil", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Shweta Patil", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Nivedita Hiremath", branch: "CSE", projectType: "Mini Project" },
+  { name: "Prof. Mahalingeshwar Mathapati", branch: "CSE", projectType: "Mini Project" },
+
+ 
 ];
 
 export default mentors;
