@@ -1,12 +1,84 @@
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { getSubjects, branches } from "../data/curriculum";
 import API_BASE_URL from "../api";
 import "./StudyAssistantPage.css";
 
 const initialCourse = { scheme: "2022", branch: "CSE", semester: "5", subjectCode: "" };
 
+function inlineFormat(text, keyPrefix) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) =>
+    part.startsWith("**") && part.endsWith("**")
+      ? <strong key={`${keyPrefix}-${index}`}>{part.slice(2, -2)}</strong>
+      : <Fragment key={`${keyPrefix}-${index}`}>{part}</Fragment>
+  );
+}
+
+function formatAnswer(text) {
+  const lines = text.split(/\r?\n/);
+  const blocks = [];
+  let paragraph = [];
+  let list = [];
+  let listType = "";
+
+  const flushParagraph = () => {
+    if (paragraph.length) {
+      blocks.push({ type: "paragraph", text: paragraph.join(" ") });
+      paragraph = [];
+    }
+  };
+  const flushList = () => {
+    if (list.length) {
+      blocks.push({ type: listType, items: list });
+      list = [];
+      listType = "";
+    }
+  };
+
+  lines.forEach((rawLine) => {
+    const line = rawLine.trim();
+    if (!line) {
+      flushParagraph();
+      return;
+    }
+
+    const heading = line.match(/^#{1,3}\s+(.+)$/);
+    if (heading) {
+      flushParagraph();
+      flushList();
+      blocks.push({ type: "heading", text: heading[1].replace(/\*\*/g, "") });
+      return;
+    }
+
+    const bullet = line.match(/^[-*•]\s+(.+)$/);
+    const numbered = line.match(/^\d+[.)]\s+(.+)$/);
+    if (bullet || numbered) {
+      flushParagraph();
+      const nextType = bullet ? "bullet" : "numbered";
+      if (listType && listType !== nextType) flushList();
+      listType = nextType;
+      list.push((bullet || numbered)[1]);
+      return;
+    }
+
+    flushList();
+    paragraph.push(line);
+  });
+  flushParagraph();
+  flushList();
+
+  return blocks.map((block, index) => {
+    if (block.type === "heading") return <h3 key={index}>{block.text}</h3>;
+    if (block.type === "bullet" || block.type === "numbered") {
+      const ListTag = block.type === "bullet" ? "ul" : "ol";
+      return <ListTag key={index}>{block.items.map((item, itemIndex) => <li key={itemIndex}>{inlineFormat(item, `${index}-${itemIndex}`)}</li>)}</ListTag>;
+    }
+    return <p key={index}>{inlineFormat(block.text, String(index))}</p>;
+  });
+}
+
 function StudyAssistantPage() {
   const [course, setCourse] = useState(initialCourse);
+  const [marks, setMarks] = useState("6");
   const [question, setQuestion] = useState("");
   const [messages, setMessages] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -43,7 +115,7 @@ function StudyAssistantPage() {
       const response = await fetch(`${API_BASE_URL}/study-assistant/ask`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...course, semester: Number(course.semester), question: asked }),
+        body: JSON.stringify({ ...course, semester: Number(course.semester), marks: Number(marks), question: asked }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || "Could not get an answer.");
@@ -92,6 +164,11 @@ function StudyAssistantPage() {
               {subjects.map((subject, index) => <option key={`${subject.code}-${index}`} value={subject.code} disabled={!subject.code}>{subject.code ? `${subject.code} — ${subject.name}` : subject.name}</option>)}
             </select>
           </label>
+          <label>Answer marks
+            <select value={marks} onChange={(event) => setMarks(event.target.value)}>
+              {[4, 6, 7, 10].map((value) => <option key={value} value={value}>{value} marks</option>)}
+            </select>
+          </label>
         </section>
 
         {course.branch === "First Year" && <p className="study-note">First year is common to all branches. The backend will use the “First Year” course selection.</p>}
@@ -109,7 +186,9 @@ function StudyAssistantPage() {
             {messages.map((message, index) => (
               <article className={`study-message study-message-${message.role}`} key={`${message.role}-${index}`}>
                 <div className="study-message-label">{message.role === "student" ? "You" : "AI Study Assistant"}</div>
-                <p className="study-message-text">{message.text}</p>
+                {message.role === "assistant"
+                  ? <div className="study-answer">{formatAnswer(message.text)}</div>
+                  : <p className="study-message-text">{message.text}</p>}
                 {message.citations?.length > 0 && (
                   <div className="study-citations">
                     <strong>Sources from your notes</strong>

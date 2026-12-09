@@ -46,6 +46,7 @@ router.post("/ask", async (req, res) => {
     const scheme = String(req.body.scheme || "");
     const branch = String(req.body.branch || "").trim().toUpperCase();
     const semester = Number(req.body.semester);
+    const marks = Number(req.body.marks ?? 6);
     const subjectCode = String(req.body.subjectCode || "").trim().toUpperCase();
     const question = String(req.body.question || "").trim();
 
@@ -54,6 +55,9 @@ router.post("/ask", async (req, res) => {
     }
     if (question.length < 4 || question.length > 1200) {
       return res.status(400).json({ message: "Enter a question between 4 and 1,200 characters." });
+    }
+    if (![4, 6, 7, 10].includes(marks)) {
+      return res.status(400).json({ message: "Choose an answer size of 4, 6, 7, or 10 marks." });
     }
     if (!process.env.OPENROUTER_API_KEY) {
       return res.status(503).json({ message: "The Study Assistant is not configured yet. Add OPENROUTER_API_KEY to backend/.env and restart the backend." });
@@ -97,15 +101,15 @@ router.post("/ask", async (req, res) => {
       },
       body: JSON.stringify({
         model,
-        max_tokens: 900,
+        max_tokens: marks <= 4 ? 450 : marks <= 7 ? 700 : 1000,
         messages: [
           {
             role: "system",
-            content: "You are the Resource Hub AI Study Assistant. Answer using only the supplied college-note excerpts. Explain clearly in simple language, use steps or a small example when helpful. Cite factual claims with the exact source labels such as [S1]. If the excerpts do not contain enough information, say so clearly and do not fill gaps from general knowledge. Your answer is AI-generated and should be checked against the cited PDF.",
+            content: "You are the Resource Hub AI Study Assistant. Answer using only the supplied college-note excerpts. Write clearly in simple language and structure the response with a short heading, paragraphs, or numbered points when useful. Cite factual claims with the exact source labels such as [S1]. If the excerpts do not contain enough information, say so clearly and do not fill gaps from general knowledge. Your answer is AI-generated and should be checked against the cited PDF.",
           },
           {
             role: "user",
-            content: `Student question: ${question}\n\nRelevant excerpts:\n${excerpts}`,
+            content: `Write an exam-style answer appropriate for ${marks} marks. Scale the answer's depth and number of points to the marks: 4 marks = concise definition and key points; 6 marks = moderate explanation with organized points; 7 marks = fuller explanation with useful steps or an example when supported; 10 marks = detailed, well-structured answer with relevant subheadings, steps, and examples when supported. Do not add unsupported facts or pad the answer.\n\nStudent question: ${question}\n\nRelevant excerpts:\n${excerpts}`,
           },
         ],
       }),
@@ -114,7 +118,17 @@ router.post("/ask", async (req, res) => {
     const data = await response.json();
     if (!response.ok) {
       console.error("OpenRouter provider error:", response.status, data?.error?.message || "request failed");
-      return res.status(502).json({ message: "The AI service could not answer right now. Please try again shortly." });
+      const providerMessages = {
+        401: "OpenRouter rejected the API key. Check OPENROUTER_API_KEY in Render and redeploy the backend.",
+        402: "OpenRouter reports that the account has reached its usage or credit limit. Check your OpenRouter account limits.",
+        403: "OpenRouter denied this request. Check the key permissions and account restrictions.",
+        404: "The configured OpenRouter model is unavailable. Set OPENROUTER_MODEL to openrouter/free in Render and redeploy.",
+        429: "OpenRouter is rate-limiting requests. Wait a little and try again.",
+        503: "No OpenRouter model is available right now. Please try again shortly.",
+      };
+      return res.status(502).json({
+        message: providerMessages[response.status] || `OpenRouter could not answer (HTTP ${response.status}). Check the Render backend logs for details.`,
+      });
     }
 
     const answerContent = data.choices?.[0]?.message?.content;

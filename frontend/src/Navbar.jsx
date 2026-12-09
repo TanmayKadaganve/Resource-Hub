@@ -83,9 +83,7 @@ export default function Navbar() {
       <nav className="rh-navbar" aria-label="Main navigation">
         {/* Logo */}
         <Link className="rh-brand" to="/" onClick={closeMenus}>
-          <span className="rh-brand-icon" aria-hidden="true">
-            BN
-          </span>
+          <img className="rh-brand-icon" src="/bgmit-logo.png" alt="BGMIT logo" />
 
           <span><strong>BGMIT Nexus</strong></span> 
           {/* <small>BGMIT Academic Portal</small> */}

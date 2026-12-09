@@ -25,7 +25,7 @@
 
 .study-course {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 14px;
   padding: 20px;
   background: #fff;
@@ -52,6 +52,14 @@
 .study-message-assistant { margin-right: auto; background: #f6f8fb; }
 .study-message-label { margin-bottom: 7px; color: #667a96; font-size: .74rem; font-weight: 800; }
 .study-message-text { margin: 0; color: #263b57; font-size: .94rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.study-answer { color: #263b57; font-size: .94rem; line-height: 1.7; overflow-wrap: anywhere; }
+.study-answer p { margin: 0 0 12px; }
+.study-answer p:last-child { margin-bottom: 0; }
+.study-answer h3 { margin: 16px 0 8px; color: #173f68; font-size: 1rem; line-height: 1.4; }
+.study-answer h3:first-child { margin-top: 0; }
+.study-answer ul, .study-answer ol { display: grid; gap: 7px; margin: 8px 0 14px; padding-left: 24px; }
+.study-answer li { padding-left: 3px; }
+.study-answer strong { color: #173f68; font-weight: 750; }
 .study-citations { display: grid; gap: 7px; margin-top: 14px; padding-top: 11px; border-top: 1px solid #dfe6ee; }
 .study-citations strong { margin-bottom: 1px; color: #536985; font-size: .76rem; }
 .study-citations a { color: #176f76; text-decoration: none; font-size: .8rem; line-height: 1.4; }
