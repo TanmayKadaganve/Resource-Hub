@@ -6,6 +6,7 @@ const menteeSchema = new mongoose.Schema({
   semester: { type: Number, required: true, min: 1, max: 8 },
   projectType: { type: String, enum: ["Mini Project", "Community Project"], required: true },
   section: { type: String, trim: true, maxlength: 20, default: "" },
+  teamNumber: { type: Number, required: true, min: 1, max: 999 },
   guide: { type: String, required: true, trim: true },
   coGuide: { type: String, trim: true, default: "" },
 }, { timestamps: true });

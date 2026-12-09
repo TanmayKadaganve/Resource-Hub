@@ -6,12 +6,14 @@ import { adminAuth } from "../middleware/adminAuth.js";
 
 const router = express.Router();
 const branches = ["FIRST YEAR", "CSE", "AIML", "ECE", "MECHANICAL", "CIVIL"];
-const clean = (body) => ({ name: String(body.name || "").trim(), branch: String(body.branch || "").trim().toUpperCase(), semester: Number(body.semester), projectType: String(body.projectType || "").trim(), section: String(body.section || "").trim(), guide: String(body.guide || "").trim(), coGuide: String(body.coGuide || "").trim() });
-const valid = (s) => s.name && branches.includes(s.branch) && Number.isInteger(s.semester) && s.semester >= 1 && s.semester <= 8 && ["Mini Project", "Community Project"].includes(s.projectType) && s.guide && s.coGuide;
+const clean = (body) => ({ name: String(body.name || "").trim(), branch: String(body.branch || "").trim().toUpperCase(), semester: Number(body.semester), projectType: String(body.projectType || "").trim(), section: String(body.section || "").trim(), teamNumber: Number(body.teamNumber), guide: String(body.guide || "").trim(), coGuide: String(body.coGuide || "").trim() });
+const valid = (s) => s.name && branches.includes(s.branch) && Number.isInteger(s.semester) && s.semester >= 1 && s.semester <= 8 && Number.isInteger(s.teamNumber) && s.teamNumber >= 1 && s.teamNumber <= 999 && ["Mini Project", "Community Project"].includes(s.projectType) && s.guide && s.coGuide;
 
 router.get("/", facultyAuth, async (req, res) => {
   const branch = req.faculty.branch.toUpperCase();
-  res.json({ students: await Mentee.find({ branch }).sort({ guide: 1, semester: 1, name: 1 }).lean() });
+  const records = await Mentee.find({ branch }).sort({ guide: 1, semester: 1, name: 1 }).lean();
+  const students = records.map((record) => ({ ...record, teamNumber: record.teamNumber ?? record.teamNo ?? record.team }));
+  res.json({ students });
 });
 router.post("/", facultyAuth, async (req, res) => {
   const student = clean({ ...req.body, branch: req.faculty.branch });

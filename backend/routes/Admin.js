@@ -18,6 +18,11 @@ const router = express.Router();
 const branches = ["FIRST YEAR", "CSE", "AIML", "ECE", "MECHANICAL", "CIVIL"];
 const resourceTypes = ["Notes", "Syllabus", "Model QP", "PYQ", "Other"];
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 20 * 1024 * 1024 } });
+const noticePhotoUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, callback) => callback(null, ["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.mimetype)),
+});
 router.use(adminAuth);
 
 router.get("/mentorship", async (_req, res) => res.json({ students: await Mentee.find().sort({ branch: 1, guide: 1, semester: 1, name: 1 }).lean() }));
@@ -207,13 +212,31 @@ router.get("/activity", async (_req, res) => {
   res.json({ activities });
 });
 
-router.get("/notices", async (_req, res) => res.json({ notices: await Notice.find().sort({ createdAt: -1 }).lean() }));
-router.post("/notices", async (req, res) => {
+router.get("/notices", async (_req, res) => res.json({ notices: await Notice.find().select("-photoData").sort({ createdAt: -1 }).lean() }));
+router.post("/notices", noticePhotoUpload.single("photo"), async (req, res) => {
   try {
-    const notice = await Notice.create({ ...req.body, createdBy: req.admin.email });
+    const photoDescription = String(req.body.photoDescription || "").trim();
+    if (!req.file || !photoDescription) return res.status(400).json({ message: "Choose a notice photo and enter its description." });
+    const notice = await Notice.create({
+      title: photoDescription.slice(0, 180),
+      body: photoDescription,
+      category: "Academic",
+      published: true,
+      photoData: req.file.buffer.toString("base64"),
+      photoContentType: req.file.mimetype,
+      photoDescription,
+      createdBy: req.admin.email,
+    });
     await logActivity(req, "create", "notice", notice._id, `Published notice: ${notice.title}`);
-    res.status(201).json({ notice });
-  } catch (error) { res.status(400).json({ message: "Enter a valid title, message, and category." }); }
+    const result = notice.toObject(); delete result.photoData;
+    res.status(201).json({ notice: result });
+  } catch (error) {
+    console.error("Photo notice creation failed:", error);
+    const message = error.name === "ValidationError"
+      ? Object.values(error.errors).map((item) => item.message).join(" ")
+      : "Could not publish the photo notice. Check the backend logs and confirm MongoDB is reachable.";
+    res.status(400).json({ message });
+  }
 });
 router.put("/notices/:id", async (req, res) => {
   try {
