@@ -51,7 +51,7 @@ function QuestionPaperNavigation({
       <div className="qp-navigation-step">
         <h3>1. Select Scheme</h3>
 
-        <div className="qp-option-grid">
+        <div className="qp-option-grid qp-scheme-grid">
           {["2022", "2025"].map((item) => (
             <button
               key={item}
@@ -73,7 +73,7 @@ function QuestionPaperNavigation({
         <div className="qp-navigation-step">
           <h3>2. Select Branch</h3>
 
-          <div className="qp-option-grid">
+          <div className="qp-option-grid qp-branch-grid">
             {branches
               .filter((item) => curriculum[scheme]?.[item])
               .map((item) => (
@@ -98,7 +98,7 @@ function QuestionPaperNavigation({
           <h3>3. Select Semester</h3>
 
           {availableSemesters.length > 0 ? (
-            <div className="qp-option-grid semester-grid">
+            <div className="qp-option-grid semester-grid qp-semester-grid">
               {availableSemesters.map((item) => (
                 <button
                   key={item}

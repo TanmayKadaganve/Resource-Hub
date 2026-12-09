@@ -2,9 +2,6 @@
 import { useState } from "react";
 
 function ResourceList({
-  branch,
-  semester,
-  subject,
   module,
   API,
   renderBackButton,
@@ -68,7 +65,7 @@ function ResourceList({
   }
 
   return (
-    <section>
+    <section className="notes-resource-screen">
       {renderBackButton("Back to Modules", () => {
         setModule(null);
         setResources([]);
@@ -77,12 +74,7 @@ function ResourceList({
 
       <div className="section-heading">
         <div>
-          <p className="eyebrow">
-            {branch} · SEMESTER {semester}
-          </p>
-
           <h2>Module {module.number} Resources</h2>
-          <p>{subject.name}</p>
         </div>
       </div>
 
@@ -137,13 +129,10 @@ function ResourceList({
             <div className="resource-info">
               <h3>{resource.originalName}</h3>
 
-              <p>
-                {resource.resourceType || "Study Material"}
-
-                {resource.fileSize
-                  ? ` · ${(resource.fileSize / 1024 / 1024).toFixed(2)} MB`
-                  : ""}
-              </p>
+              <div className="resource-meta-tags">
+                <span className="resource-type-tag">{resource.resourceType || "Study Material"}</span>
+                {resource.fileSize && <span className="resource-size-tag">{(resource.fileSize / 1024 / 1024).toFixed(2)} MB</span>}
+              </div>
             </div>
 
             <div className="resource-actions">

@@ -132,9 +132,9 @@ function HomePage() {
       <main className="main-content" id="curriculum">
         <section className="hero">
           <p className="eyebrow">BGMIT</p>
-          <h1>Find your semester resources.</h1>
+          <h1>Your Academic Resources, All in One Place.</h1>
           <p>
-            Browse notes and academic materials by scheme, branch, semester, and subject.
+            Access all your academic resources in one place, organized for easy learning and preparation.
           </p>
 
           <div className="scheme-switch" aria-label="Select curriculum scheme">
@@ -151,14 +151,14 @@ function HomePage() {
           </div>
         </section>
 
-        <div className="breadcrumbs" aria-label="Breadcrumb">
+        {!subject && <div className="breadcrumbs" aria-label="Breadcrumb">
           {breadcrumb.map((item, index) => (
             <span key={`${item}-${index}`}>
               {index > 0 && <span className="crumb-divider">/</span>}
               {item}
             </span>
           ))}
-        </div>
+        </div>}
 
         {selectedPDF ? (
           <PDFReader
@@ -189,9 +189,6 @@ function HomePage() {
           />
         ) : (
           <ResourceList
-            branch={branch}
-            semester={semester}
-            subject={subject}
             module={module}
             API={API}
             renderBackButton={renderBackButton}

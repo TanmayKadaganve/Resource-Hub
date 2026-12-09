@@ -99,19 +99,15 @@ function QuestionPaperList({
                 <div className="pdf-icon">PDF</div>
 
                 <div>
-                  <h3>{resource.originalName}</h3>
-
-                  {(resource.subject || resource.subjectCode) && <p>
-                    {resource.subject || ""}{resource.subject && resource.subjectCode ? " · " : ""}{resource.subjectCode || ""}
-                  </p>}
-
-                  {isPYQ && resource.questionPaperYear && <p>Year: <strong>{resource.questionPaperYear}</strong></p>}
+                  <h3>{resource.subject || resource.originalName.replace(/\.pdf$/i, "")}</h3>
+                  {resource.subjectCode && <p>{resource.subjectCode}</p>}
 
                   <span>
                     {resource.fileSize
                       ? `${(resource.fileSize / (1024 * 1024)).toFixed(2)} MB`
                       : "PDF"}
                   </span>
+                  {isPYQ && resource.questionPaperYear && <p>Year: <strong>{resource.questionPaperYear}</strong></p>}
                 </div>
               </div>
 

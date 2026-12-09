@@ -18,13 +18,27 @@ function AcademicNavigation({
   setSemester,
   setModule,
 }) {
+  const semesterLabel = (value) => {
+    if (branch === "First Year") {
+      const normalized = String(value).toLowerCase();
+      if (normalized.includes("p-cycle") || value === "1") return "1st Sem · P-cycle";
+      if (normalized.includes("c-cycle") || value === "2") return "2nd Sem · C-cycle";
+    }
+    return `Semester ${value}`;
+  };
+  const yearLabel = (value) => {
+    const semesterNumber = Number(value);
+    const year = Math.ceil(semesterNumber / 2);
+    const suffix = year === 1 ? "st" : year === 2 ? "nd" : year === 3 ? "rd" : "th";
+    return `${year}${suffix} Year`;
+  };
+
   // Screen 1: Branch selection
   if (!branch) {
     return (
       <section>
         <div className="section-heading">
           <div>
-            <p className="eyebrow">EXPLORE CURRICULUM</p>
             <h2>Select your academic path</h2>
             <p>Choose your branch to continue.</p>
           </div>
@@ -75,7 +89,6 @@ function AcademicNavigation({
 
         <div className="section-heading">
           <div>
-            <p className="eyebrow">{scheme} SCHEME</p>
             <h2>{branch}</h2>
             <p>Select a semester to continue.</p>
           </div>
@@ -90,12 +103,12 @@ function AcademicNavigation({
             >
               <span className="card-icon">▣</span>
 
-              <h3>Semester {value}</h3>
+              <h3>{semesterLabel(value)}</h3>
 
               <p>
-                {Number(value) <= 2
+                {branch === "First Year"
                   ? "First-year curriculum"
-                  : `Year ${Math.ceil(Number(value) / 2)}`}
+                  : yearLabel(value)}
               </p>
 
               <span className="card-action">
@@ -111,7 +124,7 @@ function AcademicNavigation({
   // Screen 3: Subject selection
   if (!subject) {
     return (
-      <section>
+      <section className="subject-selection-screen">
         {renderBackButton("Semesters", () => {
           setSemester(null);
           setModule(null);
@@ -119,10 +132,6 @@ function AcademicNavigation({
 
         <div className="section-heading">
           <div>
-            <p className="eyebrow">
-              SEMESTER {semester}
-            </p>
-
             <h2>Subjects</h2>
 
             <p>Select a subject.</p>
@@ -169,10 +178,6 @@ function AcademicNavigation({
 
         <div className="section-heading">
           <div>
-            <p className="eyebrow">
-              {subject.name}
-            </p>
-
             <h2>Subject Modules</h2>
 
             <p>Choose a module.</p>
