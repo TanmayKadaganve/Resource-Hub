@@ -378,13 +378,7 @@ router.post(
       }
 
       return res.status(201).json({
-        message: indexing === "ready"
-          ? "PDF uploaded and indexed for the Study Assistant."
-          : indexing === "no-text"
-            ? "PDF uploaded, but no selectable text was found for the Study Assistant. Scanned PDFs need OCR."
-            : indexing === "failed"
-              ? "PDF uploaded, but indexing failed. Check the backend logs and run the notes reindex command."
-              : "PDF uploaded successfully.",
+        message: "PDF uploaded.",
         indexing,
         resource: {
           _id: resource._id,

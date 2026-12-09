@@ -75,7 +75,7 @@ function AdminDashboardPage() {
       const body = new FormData();
       Object.entries(uploadForm).forEach(([key, value]) => { if (value !== null && value !== "") body.append(key, value); });
       const result = await adminRequest("/resources/upload", { method: "POST", body });
-      setMessage(result.indexing === "ready" ? "Resource uploaded and notes indexed." : result.indexing === "no-text" ? "Uploaded; PDF has no selectable text, so OCR is needed." : "Resource uploaded.");
+      setMessage(result.indexing === "ready" ? "PDF uploaded and indexed for the Study Assistant." : "PDF uploaded.");
       setUploadForm((current) => ({ ...current, subject: "", subjectCode: "", pdf: null }));
       event.target.reset(); await refresh();
     } catch (requestError) { setError(requestError.message); }

@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { getSubjects } from "../data/curriculum";
 import API from "../api";
+import Navbar from "../Navbar";
+import Footer from "../components/Footer";
 import "./UploadPage.css";
 
 const resourceTypes = ["Notes", "Model QP", "PYQ", "Lab"];
@@ -270,7 +272,7 @@ function UploadPage() {
       }
 
       setMessageType("success");
-      setMessage(result.message || "Resource uploaded successfully.");
+      setMessage(result.indexing === "ready" ? "PDF uploaded and indexed for the Study Assistant." : "PDF uploaded.");
 
       setFormData(initialFormData);
       setResourceType("Notes");
@@ -286,6 +288,8 @@ function UploadPage() {
   };
 
   return (
+    <>
+    <Navbar />
     <main className="upload-page">
       <div className="upload-container">
 
@@ -663,6 +667,8 @@ function UploadPage() {
 
       </div>
     </main>
+    <Footer />
+    </>
   );
 }
 
